@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Closed-Book Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Neuton:ital,wght@0,400;0,700;0,800;1,400&family=Merriweather+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0F14;
+  --ink:#EDEBE2;
+  --ink2:#AEB6C2;
+  --dim:#5A6472;
+  --ac:#D9A84E;
+  --acr:217,168,78;
+  --serif:'Neuton',Georgia,serif;
+  --sans:'Merriweather Sans','Segoe UI',Verdana,sans-serif;
+  --mono:'JetBrains Mono','SFMono-Regular',Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:var(--bg);overflow:hidden}
+/* full-viewport atmosphere layers (behind the fixed stage) */
+#bg{position:fixed;inset:0;z-index:0;background:
+  linear-gradient(180deg,rgba(237,235,226,.05),rgba(237,235,226,0) 34%),
+  linear-gradient(rgba(237,235,226,.026) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(237,235,226,.026) 1px,transparent 1px),
+  #0B0F14;
+  background-size:auto,64px 64px,64px 64px,auto}
+#glow{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 62vw 58vh at 50% 44%,rgba(var(--acr),.10),transparent 62%)}
+#vig{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 92vw 86vh at 50% 46%,transparent 55%,rgba(3,5,8,.5) 100%);pointer-events:none}
+
+#stage{position:fixed;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%);background:transparent;z-index:1}
+
+/* ── chapter nav : answer-key letter cells ─────────────── */
+#nav{position:absolute;left:42px;top:50%;transform:translateY(-50%);z-index:5}
+.nv{display:flex;align-items:center;gap:12px;margin:14px 0;cursor:pointer}
+.cell{width:23px;height:23px;border:1px solid #2A3240;border-radius:6px;display:flex;align-items:center;justify-content:center;font:600 11px var(--mono);color:#4E5866;transition:all .35s;flex:none}
+.lbl{font:500 11.5px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:#4E5866;transition:color .35s;white-space:nowrap}
+.nv.done .cell{border-color:rgba(var(--car),.5);color:var(--ca)}
+.nv.done .lbl{color:#77808E}
+.nv.on .cell{background:var(--ca);border-color:var(--ca);color:#0B0F14;box-shadow:0 0 14px rgba(var(--car),.5)}
+.nv.on .lbl{color:var(--ca)}
+
+#ctr{position:absolute;top:36px;right:42px;font:500 13px var(--mono);letter-spacing:.18em;color:#7C8695;z-index:5}
+
+/* ── slides ────────────────────────────────────────────── */
+.sl{position:absolute;inset:0;padding:56px 64px 46px 296px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease,visibility .45s}
+.sl.on{opacity:1;visibility:visible;transform:none}
+.head{flex:none}
+.kick{display:flex;align-items:center;gap:12px;font:600 12px var(--mono);letter-spacing:.24em;color:var(--ac)}
+.kick::before{content:'';width:7px;height:7px;background:var(--ac);flex:none}
+h1{font:700 47px/1.12 var(--serif);color:var(--ink);margin-top:16px;letter-spacing:.2px}
+.rule{position:relative;width:78px;height:1px;background:rgba(237,235,226,.26);margin-top:22px}
+.rule::before{content:'';position:absolute;left:0;top:-3px;width:7px;height:7px;background:var(--ac)}
+.sub{font:italic 400 24px var(--serif);color:#A9B0BC;margin-top:14px}
+.body{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.body.up{align-items:flex-start;padding-top:26px}
+
+/* ── figures ───────────────────────────────────────────── */
+.fig{display:block}
+.fig text{font-family:var(--sans)}
+.fig .mn{font:500 12px var(--mono);letter-spacing:.14em;fill:#7C8695}
+.fig .mns{font:500 11px var(--mono);letter-spacing:.16em;fill:#7C8695}
+.fig .mn2{font:500 12px var(--mono);letter-spacing:.14em;fill:#AEB6C2}
+.fig .mnA{font:600 12px var(--mono);letter-spacing:.16em;fill:var(--ac)}
+.fig .mnAs{font:600 11px var(--mono);letter-spacing:.18em;fill:var(--ac)}
+.fig .st{font:700 33px var(--serif);fill:var(--ink)}
+.fig .s2{font:700 27px var(--serif);fill:var(--ink)}
+.fig .s3{font:700 25px var(--serif);fill:var(--ink)}
+.crd{fill:#10151C;stroke:#2A3240;stroke-width:1.4}
+.crdA{fill:rgba(var(--acr),.07);stroke:rgba(var(--acr),.62);stroke-width:1.6}
+.ln{stroke:#3A4352;stroke-width:2;stroke-linecap:round}
+.g{fill:none;stroke:#B9BFC9;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gf{fill:#B9BFC9}
+.arD{fill:none;stroke:#6A7482;stroke-width:2}
+.arA{fill:none;stroke:var(--ac);stroke-width:2.2}
+.glowA{filter:drop-shadow(0 0 10px rgba(var(--acr),.45))}
+
+/* reveal steps */
+.stp{opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease}
+.stp.vis{opacity:1;transform:none}
+
+/* spotlight rows */
+.fig .sg{opacity:1;transition:opacity .4s}
+.fig.lit .sg{opacity:.18}
+.fig.lit .sg.cur{opacity:1}
+.sg rect.segr{transition:all .4s}
+.sg.cur rect.segr{stroke:var(--ac);fill:rgba(var(--acr),.10);filter:drop-shadow(0 0 12px rgba(var(--acr),.35))}
+.sg.cur text{fill:var(--ink)}
+.sg.cur .g{stroke:var(--ac)}
+.sg.cur .gf{fill:var(--ac)}
+.sg .arA{opacity:0;transition:opacity .4s}
+.sg.cur .arA{opacity:1}
+.sg.cur .arD{opacity:0}
+.sg .pl{transition:all .4s}
+.sg.cur .pl{stroke:var(--ac);fill:rgba(var(--acr),.14)}
+
+/* recap rows */
+.rc{opacity:.13;transition:opacity .45s}
+.rc.done{opacity:.34}
+.rc.cur{opacity:1}
+.rc .sq{fill:var(--ac)}
+.rc.cur .sq{filter:drop-shadow(0 0 8px rgba(var(--acr),.6))}
+
+/* ── prompt panels ─────────────────────────────────────── */
+.ppw{position:relative;width:100%;max-width:850px}
+.pp{background:#0F141B;border:1px solid #28303C;border-radius:14px;padding:36px 42px;font:400 19.5px/1.7 var(--mono);color:#DFE3E9}
+.pp.big{font-size:21px;padding:40px 46px}
+.pp p+p{margin-top:20px}
+.tag{position:absolute;top:-9px;left:26px;z-index:3;background:#0B0F14;padding:0 12px;font:600 11px var(--mono);letter-spacing:.2em;color:var(--ac);line-height:18px}
+.hl{background:rgba(var(--acr),.16);color:#fff;padding:1px 7px;border-radius:6px;border-bottom:2px solid var(--ac);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.vv{color:var(--ac);background:rgba(var(--acr),.10);border:1px solid rgba(var(--acr),.45);padding:1px 9px;border-radius:6px;font-weight:500}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="glow"></div><div id="vig"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="mAc" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M2,1.5 L10.5,6 L2,10.5" style="fill:none;stroke:var(--ac);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/></marker>
+<marker id="mDim" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M2,1.5 L10.5,6 L2,10.5" style="fill:none;stroke:#6A7482;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/></marker>
+</defs></svg>
+
+<div id="stage">
+<aside id="nav"></aside>
+<div id="ctr">1 / 14</div>
+
+<!-- ── S2 · the hidden version ─────────────────────────── -->
+<section class="sl" data-ch="0" data-steps="0">
+  <div class="head">
+    <div class="kick">THE STRANGE STEP</div>
+    <h1>We hid his finished version.</h1>
+    <div class="rule"></div>
+  </div>
+  <div class="body">
+    <svg class="fig" viewBox="0 0 916 400" width="916" height="400">
+      <!-- raw files stack -->
+      <g>
+        <rect x="64" y="96" width="132" height="94" rx="10" class="crd"/>
+        <rect x="78" y="112" width="132" height="94" rx="10" class="crd"/>
+        <rect x="92" y="128" width="132" height="94" rx="10" class="crd" style="fill:#131922"/>
+        <line x1="110" y1="156" x2="198" y2="156" class="ln"/>
+        <line x1="110" y1="172" x2="198" y2="172" class="ln"/>
+        <line x1="110" y1="188" x2="166" y2="188" class="ln"/>
+        <text x="158" y="262" class="mn" text-anchor="middle">THE RAW FILES</text>
+      </g>
+      <path d="M232,175 L328,175" class="arA" marker-end="url(#mAc)"/>
+      <!-- the AI -->
+      <circle cx="380" cy="175" r="46" class="glowA" style="fill:rgba(var(--acr),.08);stroke:var(--ac);stroke-width:1.6"/>
+      <text x="380" y="180" class="mnA" text-anchor="middle">THE AI</text>
+      <!-- blocked reach -->
+      <path d="M428,166 C 470,148 505,146 542,156" fill="none" stroke="#6A7482" stroke-width="2" stroke-dasharray="3 6"/>
+      <g stroke="#8B94A2" stroke-width="2" stroke-linecap="round">
+        <line x1="554" y1="154" x2="566" y2="166"/><line x1="566" y1="154" x2="554" y2="166"/>
+      </g>
+      <!-- barrier -->
+      <line x1="560" y1="40" x2="560" y2="386" stroke="rgba(237,235,226,.30)" stroke-width="1.5" stroke-dasharray="8 7"/>
+      <text x="560" y="24" class="mn" text-anchor="middle">OUT OF REACH</text>
+      <!-- his finished version, redacted -->
+      <g>
+        <text x="707" y="56" class="mn" text-anchor="middle">HIS FINISHED VERSION</text>
+        <rect x="622" y="88" width="170" height="230" rx="12" class="crd"/>
+        <rect x="654" y="80" width="106" height="16" fill="#0B0F14"/>
+        <text x="707" y="93" class="mnAs" text-anchor="middle">NEVER SEEN</text>
+        <rect x="644" y="116" width="76" height="9" rx="3" fill="#8B94A2"/>
+        <rect x="644" y="140" width="126" height="12" rx="4" fill="rgba(237,235,226,.15)"/>
+        <rect x="644" y="163" width="98" height="12" rx="4" fill="rgba(237,235,226,.15)"/>
+        <rect x="644" y="186" width="126" height="12" rx="4" fill="rgba(237,235,226,.15)"/>
+        <rect x="644" y="209" width="74" height="12" rx="4" fill="rgba(237,235,226,.15)"/>
+        <rect x="644" y="232" width="126" height="12" rx="4" fill="rgba(237,235,226,.15)"/>
+        <rect x="644" y="255" width="50" height="12" rx="4" fill="rgba(237,235,226,.15)"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ── S3 · the copy trap ──────────────────────────────── -->
+<section class="sl" data-ch="1" data-steps="0">
+  <div class="head">
+    <div class="kick">WHY TESTS LIE</div>
+    <h1>It copies what it can see.</h1>
+    <div class="rule"></div>
+  </div>
+  <div class="body">
+    <svg class="fig" viewBox="0 0 916 300" width="916" height="300">
+      <!-- ceiling -->
+      <line x1="110" y1="56" x2="806" y2="56" stroke="rgba(237,235,226,.28)" stroke-width="1.5"/>
+      <text x="110" y="38" class="mn">YOUR CEILING</text>
+      <!-- your work -->
+      <g>
+        <line x1="140" y1="104" x2="140" y2="56" stroke="#4A5568" stroke-width="1.5" stroke-dasharray="3 5"/>
+        <rect x="110" y="104" width="210" height="158" rx="12" class="crd"/>
+        <rect x="135" y="96" width="160" height="16" fill="#0B0F14"/>
+        <text x="215" y="109" class="mns" text-anchor="middle">WHAT YOU SHOW IT</text>
+        <rect x="132" y="128" width="86" height="9" rx="3" fill="#7C8695"/>
+        <line x1="132" y1="152" x2="298" y2="152" class="ln"/>
+        <line x1="132" y1="166" x2="298" y2="166" class="ln"/>
+        <line x1="132" y1="180" x2="266" y2="180" class="ln"/>
+        <rect x="132" y="232" width="14" height="14" fill="#4A5568"/>
+        <rect x="154" y="220" width="14" height="26" fill="#4A5568"/>
+        <rect x="176" y="226" width="14" height="20" fill="#4A5568"/>
+        <rect x="198" y="214" width="14" height="32" fill="#4A5568"/>
+      </g>
+      <path d="M326,183 L404,183" class="arD" marker-end="url(#mDim)"/>
+      <circle cx="454" cy="183" r="44" fill="#10151C" stroke="#8B94A2" stroke-width="1.6"/>
+      <text x="454" y="188" class="mn2" text-anchor="middle">THE AI</text>
+      <path d="M504,183 L586,183" class="arD" marker-end="url(#mDim)"/>
+      <!-- the copy -->
+      <g>
+        <line x1="772" y1="104" x2="772" y2="56" stroke="rgba(var(--acr),.55)" stroke-width="1.5" stroke-dasharray="3 5"/>
+        <rect x="592" y="104" width="210" height="158" rx="12" class="crdA"/>
+        <rect x="630" y="96" width="134" height="16" fill="#0B0F14"/>
+        <text x="697" y="109" class="mnAs" text-anchor="middle">A COPY OF YOU</text>
+        <rect x="614" y="128" width="86" height="9" rx="3" fill="rgba(var(--acr),.8)"/>
+        <g stroke="rgba(var(--acr),.45)" stroke-width="2" stroke-linecap="round">
+          <line x1="614" y1="152" x2="780" y2="152"/>
+          <line x1="614" y1="166" x2="780" y2="166"/>
+          <line x1="614" y1="180" x2="748" y2="180"/>
+        </g>
+        <rect x="614" y="232" width="14" height="14" fill="rgba(var(--acr),.65)"/>
+        <rect x="636" y="220" width="14" height="26" fill="rgba(var(--acr),.65)"/>
+        <rect x="658" y="226" width="14" height="20" fill="rgba(var(--acr),.65)"/>
+        <rect x="680" y="214" width="14" height="32" fill="rgba(var(--acr),.65)"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ── S4 · open book / closed book ────────────────────── -->
+<section class="sl" data-ch="1" data-steps="1">
+  <div class="head">
+    <div class="kick">THE RULE</div>
+    <h1>Build open book. Test closed book.</h1>
+    <div class="rule"></div>
+  </div>
+  <div class="body">
+    <svg class="fig" viewBox="0 0 916 420" width="916" height="420">
+      <!-- build panel -->
+      <g>
+        <rect x="24" y="30" width="420" height="350" rx="16" class="crd" style="fill:#10151C"/>
+        <text x="234" y="66" class="mn2" text-anchor="middle">THE BUILD · OPEN BOOK</text>
+        <path d="M234,262 C206,250 170,248 134,256 L134,170 C170,160 206,162 234,174 Z" class="g" style="fill:#141A23"/>
+        <path d="M234,262 C262,250 298,248 334,256 L334,170 C298,160 262,162 234,174 Z" class="g" style="fill:#141A23"/>
+        <line x1="234" y1="174" x2="234" y2="262" class="g" style="stroke-width:1.6"/>
+        <path d="M152,196 C178,189 204,190 220,194" class="g" style="stroke:#4A5568;stroke-width:1.6"/>
+        <path d="M152,216 C178,209 204,210 220,214" class="g" style="stroke:#4A5568;stroke-width:1.6"/>
+        <path d="M316,196 C290,189 264,190 248,194" class="g" style="stroke:#4A5568;stroke-width:1.6"/>
+        <path d="M316,216 C290,209 264,210 248,214" class="g" style="stroke:#4A5568;stroke-width:1.6"/>
+        <text x="234" y="326" class="mn" text-anchor="middle">ANSWERS ON THE DESK</text>
+      </g>
+      <!-- test panel (reveal) -->
+      <g class="stp" data-s="1">
+        <rect x="472" y="30" width="420" height="350" rx="16" class="crdA"/>
+        <text x="682" y="66" class="mnA" text-anchor="middle">THE TEST · CLOSED BOOK</text>
+        <rect x="618" y="160" width="140" height="106" rx="10" style="fill:none;stroke:rgba(var(--acr),.35);stroke-width:1.4" transform="translate(6,6)"/>
+        <rect x="618" y="160" width="140" height="106" rx="10" style="fill:rgba(var(--acr),.10);stroke:var(--ac);stroke-width:2"/>
+        <line x1="636" y1="160" x2="636" y2="266" style="stroke:var(--ac);stroke-width:1.5;opacity:.55"/>
+        <path d="M680,208 v-10 a10,10 0 0 1 20,0 v10" style="fill:none;stroke:var(--ac);stroke-width:2.2;stroke-linecap:round"/>
+        <rect x="672" y="208" width="36" height="28" rx="6" style="fill:rgba(var(--acr),.15);stroke:var(--ac);stroke-width:2"/>
+        <circle cx="690" cy="219" r="3" style="fill:var(--ac)"/>
+        <line x1="690" y1="222" x2="690" y2="228" style="stroke:var(--ac);stroke-width:2;stroke-linecap:round"/>
+        <text x="682" y="326" class="mnA" text-anchor="middle">ANSWERS PUT AWAY</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ── S5 · tell / show / do ───────────────────────────── -->
+<section class="sl" data-ch="2" data-steps="3" data-kind="spot">
+  <div class="head">
+    <div class="kick">PHASE ONE · BUILD</div>
+    <h1>Three ways to teach it.</h1>
+    <div class="rule"></div>
+  </div>
+  <div class="body">
+    <svg class="fig" viewBox="0 0 900 400" width="900" height="400">
+      <g class="sg">
+        <rect x="20" y="14" width="860" height="104" rx="14" class="crd segr"/>
+        <rect x="64" y="44" width="54" height="36" rx="11" class="g" fill="none"/>
+        <path d="M80,80 L88,92 L94,80" class="g"/>
+        <circle cx="80" cy="62" r="2.2" class="gf"/><circle cx="91" cy="62" r="2.2" class="gf"/><circle cx="102" cy="62" r="2.2" class="gf"/>
+        <text x="150" y="78" class="st">Tell it the goal</text>
+      </g>
+      <g class="sg">
+        <rect x="20" y="148" width="860" height="104" rx="14" class="crd segr"/>
+        <rect x="84" y="174" width="34" height="46" rx="6" class="g" fill="none"/>
+        <rect x="64" y="184" width="34" height="46" rx="6" class="g" style="fill:#0F141B"/>
+        <line x1="72" y1="200" x2="90" y2="200" class="g" stroke-width="1.8"/>
+        <line x1="72" y1="212" x2="90" y2="212" class="g" stroke-width="1.8"/>
+        <text x="150" y="212" class="st">Show it examples</text>
+      </g>
+      <g class="sg">
+        <rect x="20" y="282" width="860" height="104" rx="14" class="crd segr"/>
+        <circle cx="80" cy="334" r="17" class="g"/>
+        <circle cx="102" cy="334" r="17" class="g"/>
+        <text x="150" y="346" class="st">Do it together</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ── S6 · show it is a choice ────────────────────────── -->
+<section class="sl" data-ch="2" data-steps="0">
+  <div class="head">
+    <div class="kick">SHOW IT · A CHOICE</div>
+    <h1>A match, or something better?</h1>
+    <div class="rule"></div>
+  </div>
+  <div class="body up">
+    <svg class="fig" viewBox="0 0 916 390" width="916" height="390">
+      <circle cx="112" cy="195" r="46" fill="#10151C" stroke="#8B94A2" stroke-width="1.6"/>
+      <text x="112" y="200" class="mn2" text-anchor="middle">THE JOB</text>
+      <path d="M150,168 C 245,128 340,102 458,101" class="arA" marker-end="url(#mAc)"/>
+      <path d="M150,222 C 245,262 340,288 458,289" class="arD" marker-end="url(#mDim)"/>
+      <!-- something better (focal) -->
+      <g>
+        <rect x="470" y="36" width="380" height="130" rx="14" class="crdA"/>
+        <text x="498" y="78" class="mnA">SOMETHING BETTER</text>
+        <text x="498" y="118" class="s2">Hold your examples back</text>
+      </g>
+      <!-- a match -->
+      <g>
+        <rect x="470" y="224" width="380" height="130" rx="14" class="crd"/>
+        <text x="498" y="266" class="mn">A MATCH</text>
+        <text x="498" y="306" class="s2" style="fill:#C9CED8">Show your best 2 or 3</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ── S7 · test setup ─────────────────────────────────── -->
+<section class="sl" data-ch="3" data-steps="3" data-kind="spot">
+  <div class="head">
+    <div class="kick">PHASE TWO · TEST</div>
+    <h1>Before you run it.</h1>
+    <div class="rule"></div>
+  </div>
+  <div class="body">
+    <svg class="fig" viewBox="0 0 900 400" width="900" height="400">
+      <g class="sg">
+        <rect x="20" y="14" width="860" height="104" rx="14" class="crd segr"/>
+        <rect x="66" y="42" width="36" height="48" rx="6" class="g" style="fill:#0F141B"/>
+        <line x1="74" y1="58" x2="94" y2="58" class="g" stroke-width="1.8"/>
+        <line x1="74" y1="70" x2="94" y2="70" class="g" stroke-width="1.8"/>
+        <path d="M114,36 L116.5,42 L122,44 L116.5,46 L114,52 L111.5,46 L106,44 L111.5,42 Z" class="gf"/>
+        <text x="150" y="78" class="st">A fresh input</text>
+      </g>
+      <g class="sg">
+        <rect x="20" y="148" width="860" height="104" rx="14" class="crd segr"/>
+        <path d="M74,194 v-8 a9,9 0 0 1 18,0 v8" class="g"/>
+        <rect x="66" y="194" width="34" height="26" rx="6" class="g" style="fill:#0F141B"/>
+        <circle cx="83" cy="205" r="2.5" class="g" stroke-width="1.8"/>
+        <text x="150" y="212" class="st">A clean start</text>
+      </g>
+      <g class="sg">
+        <rect x="20" y="282" width="860" height="104" rx="14" class="crd segr"/>
+        <rect x="62" y="328" width="54" height="11" rx="5.5" class="g" fill="none"/>
+        <rect x="62" y="328" width="20" height="11" rx="5.5" class="gf"/>
+        <line x1="104" y1="318" x2="104" y2="350" class="g"/>
+        <text x="150" y="346" class="st">Set the bar first</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ── S8 · prompt : test the skill ────────────────────── -->
+<section class="sl" data-ch="3" data-steps="0">
+  <div class="head">
+    <div class="kick">RUN IT · SAY THIS</div>
+    <h1>Testing the skill you built.</h1>
+    <div class="rule"></div>
+  </div>
+  <div class="body">
+    <div class="ppw">
+      <div class="tag">IF YOU BUILT A SKILL</div>
+      <div class="pp big">
+        <p>Here are the raw files for this month. Build the summary <span class="hl">the way the skill describes</span>.</p>
+        <p>When you're done, <span class="hl">list any assumptions</span> you had to make.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── S9 · prompt : test it on its own ────────────────── -->
+<section class="sl" data-ch="3" data-steps="0">
+  <div class="head">
+    <div class="kick">RUN IT · SAY THIS</div>
+    <h1>Testing it on its own.</h1>
+    <div class="rule"></div>
+  </div>
+  <div class="body">
+    <div class="ppw">
+      <div class="tag">IF IT'S ON ITS OWN</div>
+      <div class="pp">
+        <p>Here are the raw files for this month. This goes to my leadership team so they can make spending decisions.</p>
+        <p>It needs to fit on one page and cover these four areas. Build <span class="hl">whatever you think works best</span> for that.</p>
+        <p>When you're done, <span class="hl">list any assumptions</span> you had to make.</p>
+        <p><span class="vv">[FOUR AREAS…]</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── S10 · three endings ─────────────────────────────── -->
+<section class="sl" data-ch="4" data-steps="3" data-kind="spot">
+  <div class="head">
+    <div class="kick">THE SCORE</div>
+    <h1>Every result has a next move.</h1>
+    <div class="rule"></div>
+  </div>
+  <div class="body">
+    <svg class="fig" viewBox="0 0 900 400" width="900" height="400">
+      <g class="sg">
+        <rect x="20" y="14" width="860" height="104" rx="14" class="crd segr"/>
+        <rect x="56" y="45" width="42" height="42" rx="10" class="g" style="fill:#0F141B"/>
+        <path d="M66,67 L74,75 L88,57" class="g"/>
+        <text x="122" y="78" class="st">It matches</text>
+        <path d="M310,66 L594,66" class="arD" marker-end="url(#mDim)"/>
+        <path d="M310,66 L594,66" class="arA" marker-end="url(#mAc)"/>
+        <rect x="608" y="43" width="212" height="46" rx="23" fill="#0B0F14" stroke="#2F3846" stroke-width="1.4" class="pl"/>
+        <text x="714" y="71" class="mn2" text-anchor="middle">HAND IT OVER</text>
+      </g>
+      <g class="sg">
+        <rect x="20" y="148" width="860" height="104" rx="14" class="crd segr"/>
+        <rect x="56" y="179" width="42" height="42" rx="10" class="g" style="fill:#0F141B"/>
+        <path d="M66,196 C70,192 74,192 78,196 S86,200 90,196" class="g" stroke-width="2"/>
+        <path d="M66,206 C70,202 74,202 78,206 S86,210 90,206" class="g" stroke-width="2"/>
+        <text x="122" y="212" class="st">It's close</text>
+        <path d="M310,200 L594,200" class="arD" marker-end="url(#mDim)"/>
+        <path d="M310,200 L594,200" class="arA" marker-end="url(#mAc)"/>
+        <rect x="608" y="177" width="212" height="46" rx="23" fill="#0B0F14" stroke="#2F3846" stroke-width="1.4" class="pl"/>
+        <text x="714" y="205" class="mn2" text-anchor="middle" style="font-size:11.5px">FIX · RETEST FRESH</text>
+      </g>
+      <g class="sg">
+        <rect x="20" y="282" width="860" height="104" rx="14" class="crd segr"/>
+        <rect x="56" y="313" width="42" height="42" rx="10" class="g" style="fill:#0F141B"/>
+        <path d="M68,325 L86,343 M86,325 L68,343" class="g"/>
+        <text x="122" y="346" class="st">It misses</text>
+        <path d="M310,334 L594,334" class="arD" marker-end="url(#mDim)"/>
+        <path d="M310,334 L594,334" class="arA" marker-end="url(#mAc)"/>
+        <rect x="608" y="311" width="212" height="46" rx="23" fill="#0B0F14" stroke="#2F3846" stroke-width="1.4" class="pl"/>
+        <text x="714" y="339" class="mn2" text-anchor="middle" style="font-size:11.5px">MAKE IT EXPLAIN</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ── S11 · prompt : explain the difference ───────────── -->
+<section class="sl" data-ch="4" data-steps="0">
+  <div class="head">
+    <div class="kick">WHEN IT MISSES</div>
+    <h1>Make it explain the difference.</h1>
+    <div class="rule"></div>
+  </div>
+  <div class="body">
+    <div class="ppw">
+      <div class="tag">SAY THIS</div>
+      <div class="pp big">
+        <p>Here is my version and here is yours.</p>
+        <p>Show me <span class="hl">exactly where they differ</span> and explain <span class="hl">why yours came out different</span>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ── S13 · works on everything ───────────────────────── -->
+<section class="sl" data-ch="5" data-steps="0">
+  <div class="head">
+    <div class="kick">EVERYWHERE</div>
+    <h1>Same test, any job.</h1>
+    <div class="rule"></div>
+    <div class="sub">Real input it hasn't seen. Your work as the answer key.</div>
+  </div>
+  <div class="body up">
+    <svg class="fig" viewBox="0 0 916 380" width="916" height="380">
+      <!-- tiles -->
+      <g>
+        <rect x="70" y="0" width="280" height="130" rx="14" class="crd"/>
+        <rect x="96" y="50" width="40" height="30" rx="6" class="g" fill="none"/>
+        <path d="M96,53 L116,69 L136,53" class="g" stroke-width="1.9"/>
+        <text x="174" y="75" class="s2">Emails</text>
+      </g>
+      <g>
+        <rect x="510" y="0" width="280" height="130" rx="14" class="crd"/>
+        <rect x="540" y="42" width="32" height="46" rx="5" class="g" fill="none"/>
+        <line x1="548" y1="58" x2="564" y2="58" class="g" stroke-width="1.8"/>
+        <line x1="548" y1="70" x2="564" y2="70" class="g" stroke-width="1.8"/>
+        <text x="614" y="75" class="s2">Documents</text>
+      </g>
+      <g>
+        <rect x="70" y="240" width="280" height="130" rx="14" class="crd"/>
+        <rect x="98" y="306" width="9" height="20" class="gf"/>
+        <rect x="112" y="296" width="9" height="30" class="gf"/>
+        <rect x="126" y="312" width="9" height="14" class="gf"/>
+        <text x="174" y="315" class="s2">Data</text>
+      </g>
+      <g>
+        <rect x="510" y="240" width="280" height="130" rx="14" class="crd"/>
+        <circle cx="542" cy="305" r="4" class="gf"/>
+        <path d="M546,305 C556,305 556,293 568,293" class="g" stroke-width="1.9"/>
+        <path d="M546,305 C556,305 556,317 568,317" class="g" stroke-width="1.9"/>
+        <circle cx="572" cy="293" r="4" class="gf"/>
+        <circle cx="572" cy="317" r="4" class="g" fill="none" stroke-width="1.8"/>
+        <text x="614" y="315" class="s2">Decisions</text>
+      </g>
+      <!-- hub -->
+      <circle cx="430" cy="185" r="42" fill="#0B0F14" style="stroke:var(--ac);stroke-width:1.6" class="glowA"/>
+      <text x="430" y="181" class="mnAs" text-anchor="middle">SAME</text>
+      <text x="430" y="197" class="mnAs" text-anchor="middle">TEST</text>
+      <path d="M394,160 L356,136" class="arA" marker-end="url(#mAc)"/>
+      <path d="M466,160 L504,136" class="arA" marker-end="url(#mAc)"/>
+      <path d="M394,210 L356,234" class="arA" marker-end="url(#mAc)"/>
+      <path d="M466,210 L504,234" class="arA" marker-end="url(#mAc)"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ── S14 · recap ─────────────────────────────────────── -->
+<section class="sl" data-ch="6" data-steps="3" data-kind="recap">
+  <div class="head">
+    <div class="kick">THE METHOD</div>
+    <h1>Recap</h1>
+    <div class="rule"></div>
+  </div>
+  <div class="body">
+    <svg class="fig" viewBox="0 0 880 380" width="880" height="380">
+      <g class="rc">
+        <rect x="30" y="42" width="9" height="9" class="sq"/>
+        <text x="66" y="56" class="st" style="font-size:31px">Build open? Test closed book.</text>
+      </g>
+      <g class="rc">
+        <rect x="30" y="162" width="9" height="9" class="sq"/>
+        <text x="66" y="176" class="st" style="font-size:31px">Set the bar before you look.</text>
+      </g>
+      <g class="rc">
+        <rect x="30" y="282" width="9" height="9" class="sq"/>
+        <text x="66" y="296" class="st" style="font-size:31px">Fix it, then retest fresh.</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+</div>
+
+<script>
+const CH=[
+ {n:'The Story', a:'#D9A84E', r:'217,168,78', s:0},
+ {n:'The Trap',  a:'#E5704E', r:'229,112,78', s:1},
+ {n:'Build',     a:'#82ACEC', r:'130,172,236',s:3},
+ {n:'Test',      a:'#58C7A0', r:'88,199,160', s:5},
+ {n:'The Score', a:'#B09CEF', r:'176,156,239',s:8},
+ {n:'Everywhere',a:'#E48AA6', r:'228,138,166',s:10},
+ {n:'Recap',     a:'#E7E2D4', r:'231,226,212',s:11}
+];
+const LET='ABCDEFGH';
+const slides=[...document.querySelectorAll('.sl')];
+const nav=document.getElementById('nav');
+CH.forEach((c,i)=>{
+  const d=document.createElement('div');
+  d.className='nv';
+  d.style.setProperty('--ca',c.a);
+  d.style.setProperty('--car',c.r);
+  d.innerHTML=`<span class="cell">${LET[i]}</span><span class="lbl">${c.n}</span>`;
+  d.addEventListener('click',()=>go(c.s,0));
+  nav.appendChild(d);
+});
+const nvs=[...nav.children];
+let cur=0, step=0;
+
+function applyStep(){
+  const sl=slides[cur];
+  const kind=sl.dataset.kind||'';
+  sl.querySelectorAll('.stp').forEach(e=>e.classList.toggle('vis',+e.dataset.s<=step));
+  if(kind==='spot'){
+    const fig=sl.querySelector('.fig');
+    const rows=sl.querySelectorAll('.sg');
+    fig.classList.toggle('lit',step>0);
+    rows.forEach((r,i)=>r.classList.toggle('cur',i+1===step));
+  }
+  if(kind==='recap'){
+    sl.querySelectorAll('.rc').forEach((r,i)=>{
+      r.classList.toggle('done',i+1<step);
+      r.classList.toggle('cur',i+1===step);
+    });
+  }
+}
+function render(){
+  const ch=+slides[cur].dataset.ch;
+  const c=CH[ch];
+  document.documentElement.style.setProperty('--ac',c.a);
+  document.documentElement.style.setProperty('--acr',c.r);
+  slides.forEach((s,i)=>s.classList.toggle('on',i===cur));
+  nvs.forEach((n,i)=>{
+    n.classList.toggle('on',i===ch);
+    n.classList.toggle('done',i<ch);
+  });
+  document.getElementById('ctr').textContent=(cur+1)+' / '+slides.length;
+  applyStep();
+}
+function go(i,st){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  step=st;
+  render();
+}
+window.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'){
+    e.preventDefault();
+    const max=+slides[cur].dataset.steps;
+    if(step<max){step++;applyStep();}
+    else if(cur<slides.length-1){go(cur+1,0);}
+  }else if(e.key==='ArrowLeft'){
+    e.preventDefault();
+    if(step>0){step--;applyStep();}
+    else if(cur>0){go(cur-1,+slides[cur-1].dataset.steps);}
+  }
+});
+function fit(){
+  const s=Math.min(window.innerWidth/1280,window.innerHeight/720);
+  document.getElementById('stage').style.transform=`translate(-50%,-50%) scale(${s})`;
+  requestAnimationFrame(()=>{document.querySelectorAll('.fig').forEach(f=>{
+    const d=f.style.display; f.style.display='none';
+    void f.getBoundingClientRect(); f.style.display=d;});});
+}
+window.addEventListener('resize',fit);
+fit();
+render();
+</script>
+</body>
+</html>
